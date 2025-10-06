@@ -1,0 +1,172 @@
+<html>
+
+<head>
+    <title>TO-DO LIST</title>
+    <style>
+        * {
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .todo-container {
+            border: 2px solid black;
+            padding: 2em;
+            border-radius: 12px;
+        }
+
+        .input-row{
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .heading>img {
+            width: 30px;
+            height: 30px;
+        }
+
+        input {
+            padding: 5px;
+        }
+
+        button {
+            padding: 5px 7px;
+        }
+
+        #addBtn {
+            background-color: tomato;
+            color: white;
+            font-weight: bolder;
+            border-radius: 5px;
+        }
+
+        #addBtn:hover {
+            background-color: rgb(32, 245, 128);
+            color: rgb(0, 0, 0);
+        }
+        #sortbtn{
+            background-color: tomato;
+            color: white;
+            font-weight: bolder;
+            border-radius: 5px;
+            padding: 5px;
+            margin-left: 7px;
+        }
+        #sortbtn:hover{
+            background-color: rgb(22, 212, 22);
+            color: black;
+        }
+        
+    </style>
+</head>
+
+<body>
+  <div class="todo-container">
+    <h1>📝 To-Do List</h1>
+
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="Add a new task...">
+      <button id="addBtn">Add</button>
+    </div>
+
+    <div class="filter-row">
+      <input type="text" id="searchInput" placeholder="Search tasks...">
+      <button id="sortBtn">Sort</button>
+    </div>
+
+    <p class="counter" id="counter">Total: 0 | Completed: 0 | Pending: 0</p>
+
+    <ul id="taskList"></ul>
+  </div>
+
+<script>
+  const taskInput = document.getElementById('taskInput');
+  const addBtn = document.getElementById('addBtn');
+  const searchInput = document.getElementById('searchInput');
+  const sortBtn = document.getElementById('sortBtn');
+  const taskList = document.getElementById('taskList');
+  const counter = document.getElementById('counter');
+  let tasks = [];
+
+  function updateCounter() {
+    const total = tasks.length;
+    const completed = tasks.filter(t => t.done).length;
+    const pending = total - completed;
+    counter.textContent = `Total: ${total} | Completed: ${completed} | Pending: ${pending}`;
+  }
+
+  function renderTasks(filter = '') {
+    taskList.innerHTML = '';
+    tasks
+      .filter(t => t.text.toLowerCase().includes(filter.toLowerCase()))
+      .forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = task.done ? 'completed' : 'pending';
+
+        const span = document.createElement('span');
+        span.textContent = task.text;
+        span.className = 'task-text';
+        span.contentEditable = false;
+
+        // Toggle done on click
+        span.addEventListener('click', () => {
+          tasks[index].done = !tasks[index].done;
+          renderTasks(searchInput.value);
+          updateCounter();
+        });
+
+        // Inline edit (double click)
+        span.addEventListener('dblclick', () => {
+          span.contentEditable = true;
+          span.focus();
+        });
+
+        // Save edited text on blur
+        span.addEventListener('blur', () => {
+          span.contentEditable = false;
+          tasks[index].text = span.textContent.trim();
+          renderTasks(searchInput.value);
+        });
+
+        const del = document.createElement('button');
+        del.textContent = '❌';
+        del.style.background = '#c0392b';
+        del.addEventListener('click', () => {
+          tasks.splice(index, 1);
+          renderTasks(searchInput.value);
+          updateCounter();
+        });
+
+        li.append(span, del);
+        taskList.appendChild(li);
+      });
+    updateCounter();
+  }
+
+  addBtn.addEventListener('click', () => {
+    const text = taskInput.value.trim();
+    if (text) {
+      tasks.push({ text, done: false });
+      taskInput.value = '';
+      renderTasks(searchInput.value);
+      updateCounter();
+    }
+  });
+
+  searchInput.addEventListener('input', e => renderTasks(e.target.value));
+
+  sortBtn.addEventListener('click', () => {
+    tasks.sort((a, b) => a.text.localeCompare(b.text));
+    renderTasks(searchInput.value);
+  });
+</script>
+</body>
+</html>
